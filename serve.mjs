@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { generateStudyData } from './generate-data.mjs';
 
 const root = resolve(fileURLToPath(new URL('./website', import.meta.url)));
 const port = Number(process.env.PORT || 4173);
@@ -43,6 +44,13 @@ const server = createServer((request, response) => {
   });
   createReadStream(file).pipe(response);
 });
+
+try {
+  const result = await generateStudyData({ root: resolve(root, '..') });
+  console.log(`Study data ready: ${result.total} activities.`);
+} catch (error) {
+  console.error('Could not regenerate study data; serving the existing data.js:', error.message);
+}
 
 server.listen(port, '0.0.0.0', () => {
   console.log(`Full Stack Journey listening on port ${port}`);
